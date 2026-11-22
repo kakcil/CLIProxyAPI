@@ -111,7 +111,8 @@ class WatchTests(unittest.TestCase):
                 "observed_at": "2026-10-23T00:14:33+00:00",
                 "line": "claude | claude-opus-5-5 | account@example.com | ok",
             }})
-            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+            if os.name == "posix":
+                self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
             output = io.StringIO()
             with redirect_stdout(output), mock.patch.dict(watch.os.environ, {"CLIPROXY_MANAGEMENT_KEY": ""}):
                 self.assertEqual(watch.main(["--show-last", "--provider", "claude",
